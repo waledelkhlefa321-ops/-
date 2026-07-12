@@ -1,0 +1,417 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#0E4B40">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="متابعة القراءة">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="description" content="تطبيق متابعة القراءة - رفيقك في رحلة كل كتاب">
+<title>متابعة القراءة</title>
+<link rel="manifest" href="./manifest.json">
+<link rel="icon" href="./icon-192.png">
+<link rel="apple-touch-icon" href="./icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Reem+Kufi:wght@400..700&family=Tajawal:wght@400;500;700&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<style>
+:root{--cream:#FBF6EC;--paper:#FFFFFF;--ink:#1E2B27;--muted:#6E7A74;--deep-green:#0E4B40;--teal:#176B5D;--gold:#C7A24A;--gold-deep:#A9832F;--maroon:#8A2E2E;--border:#E4DCC8;--safe-top:env(safe-area-inset-top);--safe-bottom:env(safe-area-inset-bottom);--shadow:rgba(14,75,64,0.12);}
+[data-theme="dark"]{--cream:#0F1C18;--paper:#1A2E28;--ink:#E8E2D6;--muted:#8A958F;--deep-green:#1A3D35;--teal:#2A8B7D;--gold:#D4B45A;--gold-deep:#C49A3A;--maroon:#B84A4A;--border:#2A3D38;--shadow:rgba(0,0,0,0.3);}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;}
+body{font-family:'Tajawal',sans-serif;background:var(--cream);color:var(--ink);min-height:100vh;min-height:100dvh;padding-bottom:calc(110px + var(--safe-bottom));overscroll-behavior-y:none;-webkit-font-smoothing:antialiased;-webkit-overflow-scrolling:touch;transition:background .3s ease,color .3s ease;}
+h1,h2,h3,.brand-font{font-family:'Reem Kufi',sans-serif;}
+.header{position:relative;background:var(--deep-green);padding:calc(28px + var(--safe-top)) 20px 40px;overflow:hidden;border-radius:0 0 28px 28px;transition:background .3s ease;}
+.pattern-band{position:absolute;inset:0;opacity:0.14;background-image:linear-gradient(45deg,transparent 46%,var(--gold) 46%,var(--gold) 50%,transparent 50%),linear-gradient(-45deg,transparent 46%,var(--gold) 46%,var(--gold) 50%,transparent 50%);background-size:26px 26px;}
+.header-content{position:relative;display:flex;align-items:center;justify-content:space-between;gap:14px;z-index:1;}
+.header-left{display:flex;align-items:center;gap:14px;}
+.star8{position:relative;width:36px;height:36px;flex-shrink:0;}
+.star8::before,.star8::after{content:'';position:absolute;inset:4px;background:var(--gold);}
+.star8::before{transform:rotate(0deg);}
+.star8::after{transform:rotate(45deg);}
+.header h1{color:var(--cream);font-size:22px;font-weight:700;}
+.header .subtitle{color:var(--gold);font-size:13px;margin-top:2px;}
+.header-actions{display:flex;gap:8px;}
+.icon-action{width:38px;height:38px;border-radius:50%;background:rgba(255,255,255,0.1);border:1px solid rgba(199,162,74,0.3);display:flex;align-items:center;justify-content:center;cursor:pointer;color:var(--gold);font-size:16px;transition:background .2s ease;}
+.icon-action:active{background:rgba(255,255,255,0.2);}
+.open-counter{position:relative;z-index:1;margin-top:14px;display:inline-flex;align-items:center;gap:6px;background:rgba(255,255,255,0.08);border:0.5px solid rgba(199,162,74,0.4);border-radius:20px;padding:5px 12px;color:var(--gold);font-size:11.5px;}
+.open-counter b{font-family:'Reem Kufi',sans-serif;font-size:13px;color:var(--cream);}
+.stats{position:relative;z-index:1;display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:22px;}
+.stat-card{background:rgba(255,255,255,0.08);border:0.5px solid rgba(199,162,74,0.4);border-radius:12px;padding:10px 8px;text-align:center;}
+.stat-num{color:var(--gold);font-family:'Reem Kufi',sans-serif;font-size:20px;font-weight:700;}
+.stat-label{color:var(--cream);font-size:11px;margin-top:2px;opacity:0.85;}
+.streak-section{position:relative;z-index:1;margin-top:16px;background:rgba(255,255,255,0.06);border:0.5px solid rgba(199,162,74,0.3);border-radius:14px;padding:12px 16px;display:flex;align-items:center;justify-content:space-between;}
+.streak-info{display:flex;align-items:center;gap:10px;}
+.streak-icon{width:36px;height:36px;background:linear-gradient(135deg,var(--gold-deep),var(--gold));border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:18px;}
+.streak-text{color:var(--cream);font-size:12px;}
+.streak-text b{font-family:'Reem Kufi',sans-serif;font-size:16px;color:var(--gold);}
+.streak-btn{background:var(--gold);color:var(--deep-green);border:none;border-radius:10px;padding:7px 14px;font-family:'Tajawal',sans-serif;font-weight:700;font-size:12px;cursor:pointer;}
+.streak-btn:disabled{opacity:0.5;cursor:not-allowed;}
+.goal-section{position:relative;z-index:1;margin-top:14px;background:rgba(255,255,255,0.06);border:0.5px solid rgba(199,162,74,0.3);border-radius:14px;padding:12px 16px;}
+.goal-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;}
+.goal-title{color:var(--cream);font-size:12px;}
+.goal-title b{color:var(--gold);font-family:'Reem Kufi',sans-serif;}
+.goal-edit{background:transparent;border:none;color:var(--gold);font-size:11px;cursor:pointer;font-family:'Tajawal',sans-serif;}
+.goal-bar{height:8px;background:rgba(255,255,255,0.1);border-radius:20px;overflow:hidden;}
+.goal-fill{height:100%;background:linear-gradient(90deg,var(--gold-deep),var(--gold));border-radius:20px;transition:width .5s ease;}
+.goal-sub{color:var(--gold);font-size:11px;margin-top:6px;text-align:left;}
+.container{max-width:520px;margin:0 auto;padding:18px 16px;}
+.search-filter-wrap{display:flex;gap:8px;margin-bottom:14px;}
+.search-box{flex:1;position:relative;}
+.search-box input{width:100%;padding:10px 12px 10px 36px;border:1px solid var(--border);border-radius:12px;font-family:'Tajawal',sans-serif;font-size:13px;background:var(--paper);color:var(--ink);-webkit-appearance:none;}
+.search-box .search-icon{position:absolute;left:12px;top:50%;transform:translateY(-50%);color:var(--muted);font-size:14px;}
+.filter-select{padding:10px 12px;border:1px solid var(--border);border-radius:12px;font-family:'Tajawal',sans-serif;font-size:13px;background:var(--paper);color:var(--ink);min-width:100px;-webkit-appearance:none;}
+.export-btn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;background:var(--paper);border:1px solid var(--border);color:var(--deep-green);font-family:'Tajawal',sans-serif;font-weight:500;font-size:13.5px;padding:12px;border-radius:12px;margin-bottom:16px;cursor:pointer;touch-action:manipulation;transition:background .2s ease;}
+.export-btn:active{background:var(--cream);}
+.export-btn .star8{width:14px;height:14px;}
+.export-btn .star8::before,.export-btn .star8::after{background:var(--gold-deep);inset:4px;}
+.empty-state{text-align:center;padding:50px 20px;color:var(--muted);}
+.empty-state .star8{margin:0 auto 16px;width:44px;height:44px;}
+.empty-state h3{color:var(--deep-green);font-size:17px;margin-bottom:6px;}
+.empty-state p{font-size:13px;line-height:1.6;}
+.book-card{background:var(--paper);border:1px solid var(--border);border-radius:14px;padding:16px;margin-bottom:14px;position:relative;overflow:hidden;box-shadow:0 2px 8px var(--shadow);transition:transform .2s ease,box-shadow .2s ease;}
+.book-card:active{transform:scale(0.995);}
+.book-card::before{content:'';position:absolute;top:0;right:0;width:0;height:0;border-style:solid;border-width:0 34px 34px 0;border-color:transparent var(--gold) transparent transparent;opacity:0.9;}
+.book-top{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;}
+.book-title{font-family:'Reem Kufi',sans-serif;font-size:16px;color:var(--deep-green);font-weight:700;line-height:1.35;}
+.book-author{font-size:12.5px;color:var(--muted);margin-top:3px;}
+.book-category{display:inline-block;font-size:10px;padding:2px 8px;border-radius:10px;background:var(--cream);color:var(--teal);margin-top:5px;font-weight:500;}
+.status-badge{font-size:11px;padding:4px 10px;border-radius:20px;white-space:nowrap;font-weight:500;margin-top:2px;}
+.status-new{background:#EFEADA;color:var(--gold-deep);}
+.status-reading{background:#E1F0EA;color:var(--teal);}
+.status-done{background:#E8F3E4;color:#3B6D11;}
+.rating-stars{display:flex;gap:2px;margin-top:6px;direction:ltr;}
+.rating-stars .star{font-size:14px;color:#D4C9A8;cursor:pointer;transition:color .15s ease;}
+.rating-stars .star.filled{color:var(--gold);}
+.dates-row{display:flex;gap:14px;margin-top:10px;font-size:12px;color:var(--muted);flex-wrap:wrap;}
+.dates-row span{display:flex;align-items:center;gap:4px;}
+.dates-row b{color:var(--ink);font-weight:500;}
+.progress-wrap{margin-top:14px;}
+.progress-labels{display:flex;justify-content:space-between;font-size:11.5px;color:var(--muted);margin-bottom:6px;}
+.progress-labels b{color:var(--deep-green);font-weight:700;}
+.progress-track{position:relative;height:10px;background:#EAE3CD;border-radius:20px;overflow:visible;}
+[data-theme="dark"] .progress-track{background:#2A3D38;}
+.progress-fill{height:100%;background:linear-gradient(90deg,var(--gold-deep),var(--gold));border-radius:20px;transition:width .4s ease;}
+.progress-marker{position:absolute;top:50%;width:14px;height:14px;transform:translate(50%,-50%) rotate(45deg);background:var(--deep-green);}
+.timer-badge{display:inline-flex;align-items:center;gap:4px;font-size:11px;color:var(--teal);background:var(--cream);padding:3px 8px;border-radius:8px;margin-top:8px;}
+.desc-toggle{margin-top:12px;font-size:12.5px;color:var(--teal);cursor:pointer;display:inline-flex;align-items:center;gap:4px;user-select:none;touch-action:manipulation;}
+.desc-toggle .chev{transition:transform .25s ease;font-size:10px;}
+.desc-toggle.open .chev{transform:rotate(180deg);}
+.book-desc{max-height:0;overflow:hidden;transition:max-height .3s ease;font-size:13px;line-height:1.7;color:var(--ink);}
+.book-desc.open{max-height:400px;margin-top:10px;padding-top:10px;border-top:1px dashed var(--border);}
+.card-actions{display:flex;gap:8px;margin-top:14px;border-top:1px solid var(--border);padding-top:12px;}
+.icon-btn{flex:1;background:var(--cream);border:1px solid var(--border);border-radius:10px;padding:8px;font-size:12.5px;color:var(--deep-green);display:flex;align-items:center;justify-content:center;gap:5px;cursor:pointer;font-family:'Tajawal',sans-serif;touch-action:manipulation;-webkit-user-select:none;transition:background .15s ease;}
+.icon-btn:active{background:var(--border);}
+.icon-btn.danger{color:var(--maroon);}
+.fab{position:fixed;bottom:calc(24px + var(--safe-bottom));left:50%;transform:translateX(-50%);width:60px;height:60px;border-radius:50%;background:var(--deep-green);border:none;display:flex;align-items:center;justify-content:center;cursor:pointer;z-index:20;box-shadow:0 4px 20px rgba(14,75,64,0.35);touch-action:manipulation;transition:transform .2s ease;}
+.fab:active{transform:translateX(-50%) scale(0.95);}
+.fab .star8{position:absolute;width:60px;height:60px;opacity:0.9;}
+.fab .star8::before,.fab .star8::after{background:var(--gold);inset:0;}
+.fab-plus{position:relative;z-index:1;color:var(--deep-green);font-size:24px;font-weight:700;line-height:1;}
+.overlay{display:none;position:fixed;inset:0;background:rgba(14,29,26,0.5);z-index:30;}
+.overlay.show{display:block;}
+.sheet{display:none;position:fixed;bottom:0;left:0;right:0;background:var(--paper);border-radius:22px 22px 0 0;padding:14px 20px calc(24px + var(--safe-bottom));z-index:31;max-height:88vh;overflow-y:auto;-webkit-overflow-scrolling:touch;}
+.sheet.show{display:block;}
+.sheet-handle{width:40px;height:4px;background:var(--border);border-radius:4px;margin:0 auto 14px;}
+.sheet h2{color:var(--deep-green);font-size:18px;margin-bottom:16px;}
+.field{margin-bottom:14px;}
+.field label{display:block;font-size:12.5px;color:var(--muted);margin-bottom:5px;}
+.field input,.field textarea,.field select{width:100%;padding:10px 12px;border:1px solid var(--border);border-radius:10px;font-family:'Tajawal',sans-serif;font-size:14px;background:var(--cream);color:var(--ink);-webkit-appearance:none;appearance:none;}
+.field input[dir="ltr"],.field select[dir="ltr"]{text-align:left;}
+.field textarea{resize:vertical;min-height:70px;}
+.two-col{display:grid;grid-template-columns:1fr 1fr;gap:10px;}
+.rating-input{display:flex;gap:4px;direction:ltr;justify-content:flex-end;}
+.rating-input .star{font-size:24px;color:#D4C9A8;cursor:pointer;transition:color .15s ease,transform .15s ease;}
+.rating-input .star:hover,.rating-input .star.active{color:var(--gold);transform:scale(1.15);}
+.form-actions{display:flex;gap:10px;margin-top:18px;}
+.btn-primary,.btn-secondary{flex:1;padding:12px;border-radius:12px;font-size:14px;font-weight:500;font-family:'Tajawal',sans-serif;cursor:pointer;border:none;touch-action:manipulation;}
+.btn-primary{background:var(--deep-green);color:var(--cream);}
+.btn-secondary{background:var(--cream);color:var(--ink);border:1px solid var(--border);}
+.timer-modal{display:none;position:fixed;inset:0;background:rgba(14,29,26,0.6);z-index:35;align-items:center;justify-content:center;padding:20px;}
+.timer-modal.show{display:flex;}
+.timer-box{background:var(--paper);border-radius:20px;padding:24px;width:100%;max-width:320px;text-align:center;box-shadow:0 10px 40px var(--shadow);}
+.timer-display{font-family:'Reem Kufi',sans-serif;font-size:48px;color:var(--deep-green);margin:20px 0;font-weight:700;letter-spacing:2px;}
+.timer-controls{display:flex;gap:10px;justify-content:center;}
+.timer-btn{padding:12px 24px;border-radius:12px;border:none;font-family:'Tajawal',sans-serif;font-weight:700;font-size:14px;cursor:pointer;touch-action:manipulation;}
+.timer-btn.start{background:var(--deep-green);color:var(--cream);}
+.timer-btn.stop{background:var(--maroon);color:#fff;}
+.timer-btn.reset{background:var(--cream);color:var(--ink);border:1px solid var(--border);}
+.timer-book-name{font-size:14px;color:var(--muted);margin-bottom:8px;}
+.stats-modal{display:none;position:fixed;inset:0;background:rgba(14,29,26,0.6);z-index:35;align-items:flex-end;justify-content:center;}
+.stats-modal.show{display:flex;}
+.stats-box{background:var(--paper);border-radius:22px 22px 0 0;padding:20px 20px calc(24px + var(--safe-bottom));width:100%;max-width:520px;max-height:85vh;overflow-y:auto;-webkit-overflow-scrolling:touch;}
+.stats-box h2{color:var(--deep-green);font-size:18px;margin-bottom:16px;}
+.stats-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-bottom:20px;}
+.stats-grid .stat-card{background:var(--cream);border:1px solid var(--border);padding:14px 10px;}
+.stats-grid .stat-num{color:var(--deep-green);}
+.stats-grid .stat-label{color:var(--muted);}
+.chart-container{background:var(--cream);border:1px solid var(--border);border-radius:14px;padding:16px;margin-bottom:14px;}
+.chart-title{font-size:13px;color:var(--muted);margin-bottom:12px;font-weight:500;}
+.bar-chart{display:flex;align-items:flex-end;gap:6px;height:120px;padding-bottom:20px;position:relative;}
+.bar-chart .bar-wrap{flex:1;display:flex;flex-direction:column;align-items:center;gap:4px;}
+.bar-chart .bar{width:100%;background:linear-gradient(to top,var(--gold-deep),var(--gold));border-radius:4px 4px 0 0;min-height:4px;transition:height .5s ease;}
+.bar-chart .bar-label{font-size:9px;color:var(--muted);position:absolute;bottom:0;}
+.goal-modal{display:none;position:fixed;inset:0;background:rgba(14,29,26,0.6);z-index:35;align-items:center;justify-content:center;padding:20px;}
+.goal-modal.show{display:flex;}
+.goal-box{background:var(--paper);border-radius:20px;padding:24px;width:100%;max-width:300px;text-align:center;}
+.goal-box h3{color:var(--deep-green);margin-bottom:16px;font-size:16px;}
+.goal-box input{width:100%;padding:12px;border:1px solid var(--border);border-radius:12px;font-family:'Tajawal',sans-serif;font-size:16px;text-align:center;margin-bottom:16px;background:var(--cream);color:var(--ink);}
+.install-toast{position:fixed;bottom:calc(90px + var(--safe-bottom));left:50%;transform:translateX(-50%) translateY(120px);background:var(--deep-green);color:var(--cream);padding:12px 20px;border-radius:14px;font-size:13px;z-index:40;display:flex;align-items:center;gap:10px;box-shadow:0 4px 20px rgba(14,75,64,0.3);transition:transform .4s cubic-bezier(.34,1.56,.64,1);white-space:nowrap;}
+.install-toast.show{transform:translateX(-50%) translateY(0);}
+.install-toast button{background:var(--gold);color:var(--deep-green);border:none;border-radius:8px;padding:6px 14px;font-family:'Tajawal',sans-serif;font-weight:700;font-size:12px;cursor:pointer;}
+.sw-update-toast{position:fixed;top:calc(10px + var(--safe-top));left:50%;transform:translateX(-50%) translateY(-100px);background:var(--deep-green);color:var(--cream);padding:10px 18px;border-radius:12px;font-size:12.5px;z-index:50;display:flex;align-items:center;gap:10px;box-shadow:0 4px 16px rgba(14,75,64,0.3);transition:transform .3s ease;}
+.sw-update-toast.show{transform:translateX(-50%) translateY(0);}
+.sw-update-toast button{background:var(--gold);color:var(--deep-green);border:none;border-radius:8px;padding:5px 12px;font-family:'Tajawal',sans-serif;font-weight:700;font-size:11px;cursor:pointer;}
+@keyframes pulse{0%,100%{transform:scale(1);}50%{transform:scale(1.05);}}
+.pulse{animation:pulse 2s infinite;}
+@media (max-width:380px){.header{padding:calc(22px + var(--safe-top)) 16px 32px;}.header h1{font-size:19px;}.stat-num{font-size:17px;}.stat-label{font-size:10px;}.book-title{font-size:14px;}.card-actions{flex-wrap:wrap;}.icon-btn{font-size:11.5px;padding:7px 5px;}.search-filter-wrap{flex-direction:column;}}
+@media (display-mode:standalone){body{background:var(--deep-green);}.container{background:var(--cream);min-height:100vh;}}
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div class="pattern-band"></div>
+  <div class="header-content">
+    <div class="header-left">
+      <div class="star8"></div>
+      <div><h1>متابعة القراءة</h1><p class="subtitle">رفيقك في رحلة كل كتاب</p></div>
+    </div>
+    <div class="header-actions">
+      <button class="icon-action" id="themeToggle" title="تبديل الوضع">🌙</button>
+      <button class="icon-action" id="statsToggle" title="الإحصائيات">📊</button>
+    </div>
+  </div>
+  <div class="open-counter" id="openCounter"></div>
+  <div class="streak-section" id="streakSection">
+    <div class="streak-info">
+      <div class="streak-icon">🔥</div>
+      <div class="streak-text"><div>سلسلة القراءة اليومية</div><b id="streakCount">0</b> أيام متتالية</div>
+    </div>
+    <button class="streak-btn" id="checkInBtn">✓ قرأت اليوم</button>
+  </div>
+  <div class="goal-section" id="goalSection">
+    <div class="goal-header">
+      <div class="goal-title">هدف القراءة السنوي: <b id="goalCurrent">0</b> / <b id="goalTarget">12</b> كتاب</div>
+      <button class="goal-edit" id="goalEditBtn">تعديل</button>
+    </div>
+    <div class="goal-bar"><div class="goal-fill" id="goalFill" style="width:0%"></div></div>
+    <div class="goal-sub" id="goalSub">ابدأ رحلتك!</div>
+  </div>
+  <div class="stats" id="stats"></div>
+</div>
+
+<div class="container">
+  <div class="search-filter-wrap">
+    <div class="search-box"><span class="search-icon">🔍</span><input type="text" id="searchInput" placeholder="ابحث في كتبك..."></div>
+    <select class="filter-select" id="filterSelect">
+      <option value="all">الكل</option><option value="new">لم تبدأ</option><option value="reading">جاري القراءة</option><option value="done">تم الانتهاء</option>
+    </select>
+  </div>
+  <button class="export-btn" id="exportBtn"><span class="star8"></span> تصدير سجل القراءة إلى إكسيل</button>
+  <div id="bookList"></div>
+</div>
+
+<button class="fab" id="fabBtn" aria-label="إضافة كتاب"><span class="star8"></span><span class="fab-plus">+</span></button>
+
+<div class="overlay" id="overlay"></div>
+<div class="sheet" id="sheet">
+  <div class="sheet-handle"></div>
+  <h2 id="sheetTitle">إضافة كتاب جديد</h2>
+  <form id="bookForm">
+    <div class="field"><label>اسم الكتاب</label><input type="text" id="f_title" required placeholder="مثال: إحياء علوم الدين"></div>
+    <div class="field"><label>اسم الكاتب</label><input type="text" id="f_author" required placeholder="مثال: أبو حامد الغزالي"></div>
+    <div class="field"><label>التصنيف</label>
+      <select id="f_category"><option value="">بدون تصنيف</option><option value="ديني">ديني</option><option value="أدبي">أدبي</option><option value="تاريخ">تاريخ</option><option value="علمي">علمي</option><option value="فلسفة">فلسفة</option><option value="تنمية ذاتية">تنمية ذاتية</option><option value="رواية">رواية</option><option value="سيرة">سيرة</option><option value="أطفال">أطفال</option><option value="أخرى">أخرى</option></select>
+    </div>
+    <div class="two-col">
+      <div class="field"><label>تاريخ البدء</label><input type="date" id="f_start" dir="ltr"></div>
+      <div class="field"><label>تاريخ الانتهاء</label><input type="date" id="f_end" dir="ltr"></div>
+    </div>
+    <div class="two-col">
+      <div class="field"><label>عدد الصفحات</label><input type="number" id="f_pages" min="1" dir="ltr" placeholder="0"></div>
+      <div class="field"><label>الصفحة الحالية</label><input type="number" id="f_current" min="0" dir="ltr" placeholder="0"></div>
+    </div>
+    <div class="field"><label>التقييم</label>
+      <div class="rating-input" id="ratingInput">
+        <span class="star" data-val="1">★</span><span class="star" data-val="2">★</span><span class="star" data-val="3">★</span><span class="star" data-val="4">★</span><span class="star" data-val="5">★</span>
+      </div>
+      <input type="hidden" id="f_rating" value="0">
+    </div>
+    <div class="field"><label>نبذة عن الكتاب</label><textarea id="f_desc" placeholder="اكتب ملخصًا مختصرًا أو انطباعك عن الكتاب"></textarea></div>
+    <div class="form-actions">
+      <button type="button" class="btn-secondary" id="cancelBtn">إلغاء</button>
+      <button type="submit" class="btn-primary">حفظ</button>
+    </div>
+  </form>
+</div>
+
+<div class="timer-modal" id="timerModal">
+  <div class="timer-box">
+    <h3 style="color:var(--deep-green);font-family:'Reem Kufi',sans-serif;">⏱️ مؤقت القراءة</h3>
+    <div class="timer-book-name" id="timerBookName">اختر كتابًا</div>
+    <div class="timer-display" id="timerDisplay">00:00:00</div>
+    <div class="timer-controls">
+      <button class="timer-btn start" id="timerStart">بدء</button>
+      <button class="timer-btn stop" id="timerStop" style="display:none;">إيقاف</button>
+      <button class="timer-btn reset" id="timerReset">إعادة</button>
+    </div>
+    <button class="btn-secondary" style="margin-top:16px;width:100%;" id="timerClose">إغلاق</button>
+  </div>
+</div>
+
+<div class="stats-modal" id="statsModal">
+  <div class="stats-box">
+    <div class="sheet-handle"></div>
+    <h2>📊 إحصائيات القراءة</h2>
+    <div class="stats-grid" id="statsGrid"></div>
+    <div class="chart-container"><div class="chart-title">الكتب المنجزة شهريًا</div><div class="bar-chart" id="monthlyChart"></div></div>
+    <div class="chart-container"><div class="chart-title">الكتب حسب التصنيف</div><div class="bar-chart" id="categoryChart"></div></div>
+    <button class="btn-secondary" style="width:100%;margin-top:8px;" id="statsClose">إغلاق</button>
+  </div>
+</div>
+
+<div class="goal-modal" id="goalModal">
+  <div class="goal-box">
+    <h3>🎯 هدف القراءة السنوي</h3>
+    <p style="color:var(--muted);font-size:13px;margin-bottom:12px;">كم كتابًا تخطط لقراءته هذا العام؟</p>
+    <input type="number" id="goalInput" min="1" max="100" value="12">
+    <div class="form-actions">
+      <button class="btn-secondary" id="goalCancel">إلغاء</button>
+      <button class="btn-primary" id="goalSave">حفظ</button>
+    </div>
+  </div>
+</div>
+
+<div class="install-toast" id="installToast"><span id="installToastText">📲 ثبّت التطبيق على شاشتك</span><button id="installBtn">تثبيت</button></div>
+<div class="sw-update-toast" id="updateToast"><span>🔄 تحديث جديد متاح</span><button id="updateBtn">تحديث</button></div>
+
+<script>
+let books=[],editingId=null,currentRating=0,timerInterval=null,timerSeconds=0,timerBookId=null,timerRunning=false;
+const storage={async get(k){try{const v=localStorage.getItem(k);return v!==null?JSON.parse(v):null;}catch(e){return null;}},async set(k,v){localStorage.setItem(k,JSON.stringify(v));}};
+function genId(){return 'b'+Date.now()+Math.floor(Math.random()*1000);}
+function fmtDate(d){if(!d)return '—';const p=d.split('-');if(p.length!==3)return d;return p[2]+'/'+p[1]+'/'+p[0];}
+function getStatus(b){const t=Number(b.pages)||0,c=Number(b.current)||0;if(t>0&&c>=t)return 'done';if(c>0)return 'reading';return 'new';}
+function escapeHtml(s){const d=document.createElement('div');d.textContent=s;return d.innerHTML;}
+function formatTime(ts){const h=Math.floor(ts/3600),m=Math.floor((ts%3600)/60),s=ts%60;return String(h).padStart(2,'0')+':'+String(m).padStart(2,'0')+':'+String(s).padStart(2,'0');}
+
+function initTheme(){const saved=localStorage.getItem('theme');if(saved==='dark'||(!saved&&window.matchMedia('(prefers-color-scheme: dark)').matches)){document.documentElement.setAttribute('data-theme','dark');document.getElementById('themeToggle').textContent='☀️';}}
+document.getElementById('themeToggle').addEventListener('click',()=>{const isDark=document.documentElement.getAttribute('data-theme')==='dark';if(isDark){document.documentElement.removeAttribute('data-theme');localStorage.setItem('theme','light');document.getElementById('themeToggle').textContent='🌙';}else{document.documentElement.setAttribute('data-theme','dark');localStorage.setItem('theme','dark');document.getElementById('themeToggle').textContent='☀️';}});
+
+async function bumpOpenCounter(){const el=document.getElementById('openCounter');try{let count=await storage.get('open_count')||0;count+=1;await storage.set('open_count',count);el.innerHTML='<span class="star8" style="width:12px;height:12px;"></span> تم فتح التطبيق <b>'+count+'</b> مرة';}catch(e){el.innerHTML='';}}
+async function loadBooks(){books=await storage.get('books')||[];render();}
+async function saveBooks(){await storage.set('books',books);}
+
+async function loadStreak(){const streak=await storage.get('reading_streak')||{count:0,lastDate:null};const today=new Date().toISOString().split('T')[0];const yesterday=new Date(Date.now()-86400000).toISOString().split('T')[0];if(streak.lastDate&&streak.lastDate!==today&&streak.lastDate!==yesterday){streak.count=0;await storage.set('reading_streak',streak);}document.getElementById('streakCount').textContent=streak.count;const btn=document.getElementById('checkInBtn');if(streak.lastDate===today){btn.textContent='✓ تم التسجيل';btn.disabled=true;}else{btn.textContent='✓ قرأت اليوم';btn.disabled=false;}}
+
+document.getElementById('checkInBtn').addEventListener('click',async()=>{const streak=await storage.get('reading_streak')||{count:0,lastDate:null};const today=new Date().toISOString().split('T')[0];const yesterday=new Date(Date.now()-86400000).toISOString().split('T')[0];if(streak.lastDate===today)return;if(streak.lastDate===yesterday){streak.count+=1;}else{streak.count=1;}streak.lastDate=today;await storage.set('reading_streak',streak);if('Notification' in window&&Notification.permission==='granted'){new Notification('🔥 سلسلة القراءة',{body:'أحسنت! سلسلتك الآن '+streak.count+' أيام متتالية',icon:'./icon-192.png'});}loadStreak();});
+
+async function loadGoal(){const goal=await storage.get('reading_goal')||{target:12};const done=books.filter(b=>getStatus(b)==='done').length;document.getElementById('goalTarget').textContent=goal.target;document.getElementById('goalCurrent').textContent=done;const pct=Math.min(100,Math.round((done/goal.target)*100));document.getElementById('goalFill').style.width=pct+'%';document.getElementById('goalSub').textContent=done>=goal.target?'🎉 مبروك! حققت هدفك!':'متبقي '+(goal.target-done)+' كتب لتحقيق الهدف';}
+
+document.getElementById('goalEditBtn').addEventListener('click',()=>{storage.get('reading_goal').then(g=>{document.getElementById('goalInput').value=(g||{target:12}).target;document.getElementById('goalModal').classList.add('show');});});
+document.getElementById('goalCancel').addEventListener('click',()=>{document.getElementById('goalModal').classList.remove('show');});
+document.getElementById('goalSave').addEventListener('click',async()=>{const val=parseInt(document.getElementById('goalInput').value)||12;await storage.set('reading_goal',{target:val});document.getElementById('goalModal').classList.remove('show');loadGoal();});
+
+document.querySelectorAll('#ratingInput .star').forEach(star=>{star.addEventListener('click',()=>{currentRating=parseInt(star.dataset.val);document.getElementById('f_rating').value=currentRating;updateRatingStars(currentRating);});star.addEventListener('mouseenter',()=>{updateRatingStars(parseInt(star.dataset.val));});});
+document.getElementById('ratingInput').addEventListener('mouseleave',()=>{updateRatingStars(currentRating);});
+function updateRatingStars(val){document.querySelectorAll('#ratingInput .star').forEach((s,i)=>{s.classList.toggle('active',i<val);});}
+
+function render(){const list=document.getElementById('bookList');const stats=document.getElementById('stats');const search=document.getElementById('searchInput').value.trim().toLowerCase();const filter=document.getElementById('filterSelect').value;let filtered=books;if(search){filtered=filtered.filter(b=>(b.title||'').toLowerCase().includes(search)||(b.author||'').toLowerCase().includes(search)||(b.category||'').includes(search));}if(filter!=='all'){filtered=filtered.filter(b=>getStatus(b)===filter);}const total=books.length;const reading=books.filter(b=>getStatus(b)==='reading').length;const done=books.filter(b=>getStatus(b)==='done').length;stats.innerHTML='<div class="stat-card"><div class="stat-num">'+total+'</div><div class="stat-label">إجمالي الكتب</div></div><div class="stat-card"><div class="stat-num">'+reading+'</div><div class="stat-label">قيد القراءة</div></div><div class="stat-card"><div class="stat-num">'+done+'</div><div class="stat-label">تم إنهاؤها</div></div>';loadGoal();if(filtered.length===0){list.innerHTML='<div class="empty-state"><div class="star8"></div><h3>'+(search||filter!=='all'?'لا توجد نتائج':'ابدأ رحلتك مع القراءة')+'</h3><p>'+(search||filter!=='all'?'جرب بحثًا آخر أو غيّر الفلتر':'لم تُضِف أي كتاب بعد. اضغط على زر الإضافة بالأسفل.')+'</p></div>';return;}list.innerHTML=filtered.map(book=>{const totalPages=Number(book.pages)||0;const cur=Math.min(Number(book.current)||0,totalPages||Number(book.current)||0);const pct=totalPages>0?Math.min(100,Math.round((cur/totalPages)*100)):0;const status=getStatus(book);const statusLabel=status==='done'?'تم الانتهاء':(status==='reading'?'جاري القراءة':'لم تبدأ بعد');const statusClass='status-'+status;const desc=(book.desc||'').trim();const rating=Number(book.rating)||0;const category=book.category||'';const readTime=book.readTime?Math.floor(book.readTime/60):0;let starsHtml='';for(let i=1;i<=5;i++){starsHtml+='<span class="star '+(i<=rating?'filled':'')+'">★</span>';}return '<div class="book-card"><div class="book-top"><div><div class="book-title">'+escapeHtml(book.title)+'</div><div class="book-author">'+escapeHtml(book.author||'كاتب غير معروف')+'</div>'+(category?'<span class="book-category">'+escapeHtml(category)+'</span>':'')+(rating>0?'<div class="rating-stars">'+starsHtml+'</div>':'')+'</div><span class="status-badge '+statusClass+'">'+statusLabel+'</span></div><div class="dates-row"><span>بداية: <b>'+fmtDate(book.start)+'</b></span><span>نهاية: <b>'+fmtDate(book.end)+'</b></span></div>'+(readTime>0?'<div class="timer-badge">⏱️ '+readTime+' دقيقة قراءة</div>':'')+'<div class="progress-wrap"><div class="progress-labels"><span>صفحة <b>'+cur+'</b> من '+(totalPages||'—')+'</span><span><b>'+pct+'%</b></span></div><div class="progress-track"><div class="progress-fill" style="width:'+pct+'%"></div><div class="progress-marker" style="right:'+(100-pct)+'%"></div></div></div>'+(desc?'<div class="desc-toggle" data-id="'+book.id+'"><span class="chev">▾</span> نبذة عن الكتاب</div><div class="book-desc" id="desc-'+book.id+'">'+escapeHtml(desc)+'</div>':'')+'<div class="card-actions"><button class="icon-btn" data-edit="'+book.id+'">تعديل</button>'+(status!=='done'?'<button class="icon-btn" data-timer="'+book.id+'">⏱️ مؤقت</button>':'')+(status!=='done'?'<button class="icon-btn" data-finish="'+book.id+'">إنهاء</button>':'')+'<button class="icon-btn danger" data-del="'+book.id+'">حذف</button></div></div>';}).join('');list.querySelectorAll('.desc-toggle').forEach(el=>{el.addEventListener('click',()=>{const id=el.getAttribute('data-id');const descEl=document.getElementById('desc-'+id);el.classList.toggle('open');descEl.classList.toggle('open');});});list.querySelectorAll('[data-edit]').forEach(el=>{el.addEventListener('click',()=>openSheet(el.getAttribute('data-edit')));});list.querySelectorAll('[data-del]').forEach(el=>{el.addEventListener('click',()=>deleteBook(el.getAttribute('data-del')));});list.querySelectorAll('[data-finish]').forEach(el=>{el.addEventListener('click',()=>finishBook(el.getAttribute('data-finish')));});list.querySelectorAll('[data-timer]').forEach(el=>{el.addEventListener('click',()=>openTimer(el.getAttribute('data-timer')));});}
+
+document.getElementById('searchInput').addEventListener('input',render);
+document.getElementById('filterSelect').addEventListener('change',render);
+
+function openSheet(id){editingId=id||null;document.getElementById('bookForm').reset();currentRating=0;updateRatingStars(0);document.getElementById('sheetTitle').textContent=id?'تعديل بيانات الكتاب':'إضافة كتاب جديد';if(id){const book=books.find(b=>b.id===id);if(book){document.getElementById('f_title').value=book.title||'';document.getElementById('f_author').value=book.author||'';document.getElementById('f_category').value=book.category||'';document.getElementById('f_start').value=book.start||'';document.getElementById('f_end').value=book.end||'';document.getElementById('f_pages').value=book.pages||'';document.getElementById('f_current').value=book.current||'';document.getElementById('f_desc').value=book.desc||'';currentRating=Number(book.rating)||0;document.getElementById('f_rating').value=currentRating;updateRatingStars(currentRating);}}document.getElementById('overlay').classList.add('show');document.getElementById('sheet').classList.add('show');}
+function closeSheet(){document.getElementById('overlay').classList.remove('show');document.getElementById('sheet').classList.remove('show');editingId=null;}
+async function deleteBook(id){if(!confirm('هل تريد حذف هذا الكتاب من سجل القراءة؟'))return;books=books.filter(b=>b.id!==id);await saveBooks();render();}
+async function finishBook(id){const book=books.find(b=>b.id===id);if(!book)return;book.current=book.pages||book.current;if(!book.end){book.end=new Date().toISOString().split('T')[0];}await saveBooks();render();const goal=await storage.get('reading_goal')||{target:12};const done=books.filter(b=>getStatus(b)==='done').length;if(done===goal.target){if('Notification' in window&&Notification.permission==='granted'){new Notification('🎉 مبروك!',{body:'حققت هدف قراءتك السنوي! '+goal.target+' كتب',icon:'./icon-192.png'});}}}
+
+function openTimer(id){const book=books.find(b=>b.id===id);if(!book)return;timerBookId=id;timerSeconds=0;timerRunning=false;clearInterval(timerInterval);document.getElementById('timerBookName').textContent=book.title;document.getElementById('timerDisplay').textContent='00:00:00';document.getElementById('timerStart').style.display='inline-block';document.getElementById('timerStop').style.display='none';document.getElementById('timerModal').classList.add('show');}
+document.getElementById('timerStart').addEventListener('click',()=>{timerRunning=true;document.getElementById('timerStart').style.display='none';document.getElementById('timerStop').style.display='inline-block';timerInterval=setInterval(()=>{timerSeconds++;document.getElementById('timerDisplay').textContent=formatTime(timerSeconds);},1000);});
+document.getElementById('timerStop').addEventListener('click',async()=>{timerRunning=false;clearInterval(timerInterval);document.getElementById('timerStart').style.display='inline-block';document.getElementById('timerStop').style.display='none';if(timerBookId&&timerSeconds>0){const book=books.find(b=>b.id===timerBookId);if(book){book.readTime=(book.readTime||0)+timerSeconds;await saveBooks();render();}}});
+document.getElementById('timerReset').addEventListener('click',()=>{timerRunning=false;clearInterval(timerInterval);timerSeconds=0;document.getElementById('timerDisplay').textContent='00:00:00';document.getElementById('timerStart').style.display='inline-block';document.getElementById('timerStop').style.display='none';});
+document.getElementById('timerClose').addEventListener('click',()=>{if(timerRunning)document.getElementById('timerStop').click();document.getElementById('timerModal').classList.remove('show');});
+
+document.getElementById('statsToggle').addEventListener('click',()=>{renderStats();document.getElementById('statsModal').classList.add('show');});
+document.getElementById('statsClose').addEventListener('click',()=>{document.getElementById('statsModal').classList.remove('show');});
+
+function renderStats(){const done=books.filter(b=>getStatus(b)==='done');const reading=books.filter(b=>getStatus(b)==='reading');const totalPages=books.reduce((sum,b)=>sum+(Number(b.pages)||0),0);const readPages=books.reduce((sum,b)=>sum+(Number(b.current)||0),0);const avgRating=done.length>0?(done.reduce((s,b)=>s+(Number(b.rating)||0),0)/done.length).toFixed(1):'0';const totalTime=Math.floor(books.reduce((s,b)=>s+(b.readTime||0),0)/60);document.getElementById('statsGrid').innerHTML='<div class="stat-card"><div class="stat-num">'+done.length+'</div><div class="stat-label">كتب منتهية</div></div><div class="stat-card"><div class="stat-num">'+reading.length+'</div><div class="stat-label">قيد القراءة</div></div><div class="stat-card"><div class="stat-num">'+readPages+'</div><div class="stat-label">صفحة مقروءة</div></div><div class="stat-card"><div class="stat-num">'+totalPages+'</div><div class="stat-label">إجمالي الصفحات</div></div><div class="stat-card"><div class="stat-num">'+avgRating+'</div><div class="stat-label">متوسط التقييم</div></div><div class="stat-card"><div class="stat-num">'+totalTime+'</div><div class="stat-label">دقيقة قراءة</div></div>';const months={};const monthNames=['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'];done.forEach(b=>{if(b.end){const d=new Date(b.end);const key=monthNames[d.getMonth()];months[key]=(months[key]||0)+1;}});const maxMonth=Math.max(...Object.values(months),1);document.getElementById('monthlyChart').innerHTML=Object.entries(months).map(([name,val])=>{const h=Math.max(10,Math.round((val/maxMonth)*100));return '<div class="bar-wrap"><div class="bar" style="height:'+h+'px"></div><div class="bar-label">'+name+'</div></div>';}).join('')||'<div style="color:var(--muted);font-size:12px;width:100%;text-align:center;">لا توجد بيانات بعد</div>';const cats={};done.forEach(b=>{const c=b.category||'بدون تصنيف';cats[c]=(cats[c]||0)+1;});const maxCat=Math.max(...Object.values(cats),1);document.getElementById('categoryChart').innerHTML=Object.entries(cats).map(([name,val])=>{const h=Math.max(10,Math.round((val/maxCat)*100));return '<div class="bar-wrap"><div class="bar" style="height:'+h+'px"></div><div class="bar-label">'+name+'</div></div>';}).join('')||'<div style="color:var(--muted);font-size:12px;width:100%;text-align:center;">لا توجد بيانات بعد</div>';}
+
+function exportToExcel(){if(!window.XLSX){alert('تعذر تحميل أداة التصدير، حاول مرة أخرى بعد قليل.');return;}if(books.length===0){alert('لا يوجد كتب لتصديرها بعد.');return;}const rows=books.map(book=>{const total=Number(book.pages)||0;const cur=Number(book.current)||0;const pct=total>0?Math.min(100,Math.round((cur/total)*100)):0;const status=getStatus(book);const statusLabel=status==='done'?'تم الانتهاء':(status==='reading'?'جاري القراءة':'لم تبدأ بعد');const readTime=book.readTime?Math.floor(book.readTime/60):0;return{'اسم الكتاب':book.title||'','اسم الكاتب':book.author||'','التصنيف':book.category||'','تاريخ البدء':book.start||'','تاريخ الانتهاء':book.end||'','عدد الصفحات':total||'','الصفحة الحالية':cur||'','نسبة الإنجاز %':pct,'الحالة':statusLabel,'التقييم':(book.rating||0)+'/5','وقت القراءة (دقيقة)':readTime,'نبذة عن الكتاب':book.desc||''};});const ws=XLSX.utils.json_to_sheet(rows);ws['!cols']=[{wch:26},{wch:20},{wch:12},{wch:13},{wch:13},{wch:12},{wch:12},{wch:12},{wch:14},{wch:10},{wch:16},{wch:40}];const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,ws,'سجل القراءة');const today=new Date().toISOString().split('T')[0];XLSX.writeFile(wb,'سجل-القراءة-'+today+'.xlsx');}
+
+/* ===== PWA: Service Worker ===== */
+const swCode=`const CACHE_NAME='reading-tracker-v2';const ASSETS=['./','./index.html','./manifest.json','./icon-192.png','./icon-512.png','./icon-maskable-512.png','https://fonts.googleapis.com/css2?family=Reem+Kufi:wght@400..700&family=Tajawal:wght@400;500;700&display=swap','https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js'];self.addEventListener('install',e=>{e.waitUntil(caches.open(CACHE_NAME).then(cache=>cache.addAll(ASSETS)));self.skipWaiting();});self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(k=>k!==CACHE_NAME).map(k=>caches.delete(k)))));self.clients.claim();});self.addEventListener('message',e=>{if(e.data&&e.data.type==='SKIP_WAITING')self.skipWaiting();});self.addEventListener('fetch',e=>{e.respondWith(caches.match(e.request).then(res=>{if(res)return res;return fetch(e.request).then(networkRes=>{if(!networkRes||networkRes.status!==200||networkRes.type!=='basic')return networkRes;const clone=networkRes.clone();caches.open(CACHE_NAME).then(cache=>cache.put(e.request,clone));return networkRes;}).catch(()=>{if(e.request.destination==='document')return caches.match('./index.html');});}));});`;
+function registerSW(){if('serviceWorker' in navigator){const blob=new Blob([swCode],{type:'application/javascript'});const swUrl=URL.createObjectURL(blob);navigator.serviceWorker.register(swUrl).then(reg=>{reg.addEventListener('updatefound',()=>{const newWorker=reg.installing;newWorker.addEventListener('statechange',()=>{if(newWorker.state==='installed'&&navigator.serviceWorker.controller){document.getElementById('updateToast').classList.add('show');}});});});}}
+document.getElementById('updateBtn').addEventListener('click',()=>{navigator.serviceWorker.getRegistration().then(reg=>{if(reg&&reg.waiting){reg.waiting.postMessage({type:'SKIP_WAITING'});window.location.reload();}});});
+
+/* ===== PWA: Install ===== */
+let deferredPrompt=null;
+let installShown=false;
+
+function showInstallToast(){if(installShown)return;installShown=true;const toast=document.getElementById('installToast');if(!window.matchMedia('(display-mode: standalone)').matches){setTimeout(()=>toast.classList.add('show'),1200);}}
+
+window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferredPrompt=e;showInstallToast();});
+
+document.getElementById('installBtn').addEventListener('click',async()=>{
+  const toast=document.getElementById('installToast');
+  toast.classList.remove('show');
+
+  if(deferredPrompt){
+    // Chrome/Edge with beforeinstallprompt support
+    deferredPrompt.prompt();
+    const{outcome}=await deferredPrompt.userChoice;
+    if(outcome==='accepted'){deferredPrompt=null;}
+  }else{
+    // Fallback for Android browsers that don't support beforeinstallprompt
+    // or when opened as file://
+    const ua=navigator.userAgent.toLowerCase();
+    const isChrome=ua.includes('chrome')&&!ua.includes('edg')&&!ua.includes('opr')&&!ua.includes('opera');
+    const isSamsung=ua.includes('samsungbrowser');
+
+    if(isChrome||isSamsung){
+      // Show manual install instructions
+      const msg='📲 لإضافة التطبيق للشاشة الرئيسية:\n\n'+
+        '1. اضغط على القائمة ⋮ (أو ⋯)\n'+
+        '2. اختار "إضافة إلى الشاشة الرئيسية"\n'+
+        '3. اضغط "إضافة"\n\n'+
+        'أو:\n'+
+        '1. افتح التطبيق من المتصفح\n'+
+        '2. اسحب لأسفل من أعلى الشاشة\n'+
+        '3. اضغط على أيقونة التطبيق واسحبها للشاشة الرئيسية';
+      alert(msg);
+    }else if(ua.includes('firefox')){
+      alert('📲 في Firefox:\n\n1. اضغط على القائمة ☰\n2. اختار "تثبيت" أو "إضافة إلى الشاشة الرئيسية"');
+    }else{
+      alert('📲 افتح التطبيق في Chrome أو Samsung Internet للحصول على أفضل تجربة وإمكانية التثبيت.');
+    }
+  }
+});
+
+window.addEventListener('appinstalled',()=>{deferredPrompt=null;document.getElementById('installToast').classList.remove('show');});
+
+// Fallback: show install toast after 3 seconds even if beforeinstallprompt didn't fire
+setTimeout(()=>{if(!deferredPrompt&&!installShown&&!window.matchMedia('(display-mode: standalone)').matches){showInstallToast();}},3000);
+
+/* ===== Event Listeners ===== */
+document.getElementById('exportBtn').addEventListener('click',exportToExcel);
+document.getElementById('fabBtn').addEventListener('click',()=>openSheet(null));
+document.getElementById('cancelBtn').addEventListener('click',closeSheet);
+document.getElementById('overlay').addEventListener('click',closeSheet);
+
+document.getElementById('bookForm').addEventListener('submit',async(e)=>{e.preventDefault();const data={id:editingId||genId(),title:document.getElementById('f_title').value.trim(),author:document.getElementById('f_author').value.trim(),category:document.getElementById('f_category').value,start:document.getElementById('f_start').value,end:document.getElementById('f_end').value,pages:document.getElementById('f_pages').value,current:document.getElementById('f_current').value,rating:document.getElementById('f_rating').value,desc:document.getElementById('f_desc').value.trim()};if(editingId){const idx=books.findIndex(b=>b.id===editingId);if(idx>-1){const old=books[idx];data.readTime=old.readTime||0;books[idx]=data;}}else{books.unshift(data);}await saveBooks();closeSheet();render();});
+
+/* ===== Request Notification Permission ===== */
+if('Notification' in window && Notification.permission === 'default'){
+  Notification.requestPermission();
+}
+
+/* ===== Init ===== */
+initTheme();
+loadBooks();
+bumpOpenCounter();
+loadStreak();
+registerSW();
+</script>
+</body>
+</html>
